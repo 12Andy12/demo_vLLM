@@ -45,11 +45,11 @@ require_gpu() {
 require_cuda_driver() {
   local header major minor code need_major need_minor
   header="$(nvidia-smi)"
-  if [[ ! "$header" =~ CUDA\ Version:\ ([0-9]+)\.([0-9]+) ]]; then
-    die "Не удалось прочитать CUDA Version из nvidia-smi."
+  if [[ ! "$header" =~ CUDA( UMD)?\ Version:\ ([0-9]+)\.([0-9]+) ]]; then
+    die "Не удалось прочитать версию CUDA из nvidia-smi."
   fi
-  major="${BASH_REMATCH[1]}"
-  minor="${BASH_REMATCH[2]}"
+  major="${BASH_REMATCH[2]}"
+  minor="${BASH_REMATCH[3]}"
   [[ "$CUDA_VARIANT" =~ ^cu[0-9]+$ ]] || die "CUDA_VARIANT должен быть вида cu130, сейчас: $CUDA_VARIANT"
   code="${CUDA_VARIANT#cu}"
   need_major=$((10#$code / 10))
