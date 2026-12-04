@@ -1,0 +1,7 @@
+[project]
+name = "demo-vllm"
+version = "0.1.0"
+description = "Нода vLLM. Установка и запуск скриптами в WSL, не пакет для сайта."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
