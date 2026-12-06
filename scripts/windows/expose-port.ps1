@@ -1,7 +1,9 @@
-﻿# Открывает порт ноды на адресе WireGuard этого компьютера.
-# WSL слушает localhost Windows. Адрес туннеля сам туда не попадает.
-# Запуск от администратора, ListenAddress — адрес из конфигурации WireGuard:
-#   .\scripts\windows\expose-port.ps1 -ListenAddress 10.0.0.2 -Port 8010
+﻿# Открывает порт ноды на конкретном адресе этого компьютера.
+# WSL слушает localhost Windows. Ни туннель, ни LAN-адрес сами туда не попадают.
+# Каждая команда добавляет свою запись и не удаляет остальные.
+# Запуск от администратора:
+#   .\scripts\windows\expose-port.ps1 -ListenAddress 10.10.0.2 -Port 8010
+#   .\scripts\windows\expose-port.ps1 -ListenAddress 192.168.1.6 -Port 8010
 param(
     [Parameter(Mandatory = $true)]
     [string] $ListenAddress,
