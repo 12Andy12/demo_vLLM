@@ -37,6 +37,22 @@ bash scripts/check.sh
 
 Повторный `install.sh` пересобирает то же окружение теми же версиями из `.env`.
 
+## Эмбеддинги для PDF
+
+`intfloat/multilingual-e5-small` считается на CPU, в отдельном окружении. Видеокарту этот процесс не занимает: vLLM может работать рядом. Первый запуск скачает ONNX, около 235 МБ.
+
+```bash
+bash scripts/embed-install.sh
+bash scripts/embed-serve.sh
+```
+
+Во втором окне WSL: `bash scripts/embed-check.sh`. Слушает порт `8011`. Оркестратор ходит на `http://<адрес этой машины>:8011`. С другого компьютера сети и с сервера порт открывается так же, как `8010`:
+
+```powershell
+.\scripts\windows\expose-port.ps1 -ListenAddress 192.168.1.6 -Port 8011
+.\scripts\windows\expose-port.ps1 -ListenAddress 10.10.0.2 -Port 8011
+```
+
 Сборка vLLM 0.34.0 собрана под CUDA 13. Строка `CUDA Version` или `CUDA UMD Version` в `nvidia-smi` — это потолок установленного драйвера Windows, а не тулкит, который надо сохранять. Если там 12.6, обновите драйвер NVIDIA в Windows (Game Ready или Studio) и выполните `wsl --shutdown`. После этого в WSL `nvidia-smi` должен показать CUDA 13. Драйвер внутрь Ubuntu не ставится: он затирает тот, который WSL получает с хоста. Пока потолок ниже 13.0, `install.sh` остановится и сборку не начнёт.
 
 ## Что получает клиент
