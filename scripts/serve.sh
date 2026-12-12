@@ -33,6 +33,10 @@ if [[ "$VLLM_ENFORCE_EAGER" == "1" ]]; then
   args+=(--enforce-eager)
 fi
 
+if ! bash "$ROOT/scripts/expose-wsl.sh" "$VLLM_PORT"; then
+  printf 'Проброс %s на Windows не записался. В WSL сервис слушает, с LAN и WireGuard — нет.\n' "$VLLM_PORT" >&2
+fi
+
 printf 'Слушаю %s:%s, имя модели для клиента: %s\n' "$VLLM_HOST" "$VLLM_PORT" "$VLLM_SERVED_MODEL_NAME"
 printf 'Проверка из этого WSL: bash scripts/check.sh\n'
 

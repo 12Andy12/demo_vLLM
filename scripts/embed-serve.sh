@@ -26,6 +26,10 @@ fi
 export EMBED_MODEL EMBED_MODEL_FILE VLLM_API_KEY HF_HOME
 export CUDA_VISIBLE_DEVICES=""
 
+if ! bash "$ROOT/scripts/expose-wsl.sh" "$EMBED_PORT"; then
+  printf 'Проброс %s на Windows не записался. В WSL сервис слушает, с LAN и WireGuard — нет.\n' "$EMBED_PORT" >&2
+fi
+
 printf 'Эмбеддинги %s на CPU, %s:%s\n' "$EMBED_MODEL" "$EMBED_HOST" "$EMBED_PORT"
 printf 'Проверка из этого WSL: bash scripts/embed-check.sh\n'
 
