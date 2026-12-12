@@ -15,9 +15,19 @@ die() {
 }
 
 run_expose() {
-  local out status
+  local out status raw
+  raw="$(mktemp)"
   # Список с && / || не обрывает set -e, код выхода сохраняется.
-  out="$("$@" | tr -d '\000\r')" && status=0 || status=$?
+  # Из WSL PowerShell пишет UTF-16: нули есть у латиницы, у кириллицы их нет.
+  "$@" >"$raw" 2>&1 && status=0 || status=$?
+  if [[ -s "$raw" ]] && LC_ALL=C grep -q $'\x00' "$raw"; then
+    out="$(iconv -f UTF-16LE -t UTF-8 "$raw" 2>/dev/null || tr -d '\000' < "$raw")"
+  else
+    out="$(cat "$raw")"
+  fi
+  rm -f "$raw"
+  out="${out//$'\r'/}"
+  out="${out#$'\ufeff'}"
   [[ -z "$out" ]] || printf '%s\n' "$out"
   return "$status"
 }
@@ -73,22 +83,17 @@ win_temp="${win_temp#"${win_temp%%[![:space:]]*}"}"
 win_temp="${win_temp%"${win_temp##*[![:space:]]}"}"
 [[ -n "$win_temp" ]] || die "Не вижу каталог TEMP Windows."
 
-IFS=',' read -ra addrs <<< "$listen" || true
-IFS=',' read -ra port_list <<< "$ports_csv" || true
-
+# Windows PowerShell -File не принимает один и тот же параметр дважды.
+# Несколько адресов и портов — одно значение через запятую.
 child_args=(
   -NoProfile
   -ExecutionPolicy
   Bypass
   -File "$ps1"
   -ConnectAddress "$wsl_ip"
+  -ListenAddress "$listen"
+  -Port "$ports_csv"
 )
-for addr in "${addrs[@]}"; do
-  child_args+=(-ListenAddress "$addr")
-done
-for port in "${port_list[@]}"; do
-  child_args+=(-Port "$port")
-done
 
 printf 'Проброс на %s, порты %s, WSL %s.\n' "$listen" "$ports_csv" "$wsl_ip" >&2
 
@@ -121,14 +126,13 @@ ps_args=(
   "$ps1"
   -ConnectAddress
   "$wsl_ip"
+  -ListenAddress
+  "$listen"
+  -Port
+  "$ports_csv"
+  -LogFile
+  "$log_win"
 )
-for addr in "${addrs[@]}"; do
-  ps_args+=(-ListenAddress "$addr")
-done
-for port in "${port_list[@]}"; do
-  ps_args+=(-Port "$port")
-done
-ps_args+=(-LogFile "$log_win")
 
 cmd=""
 for item in "${ps_args[@]}"; do
